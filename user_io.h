@@ -268,6 +268,7 @@ extern bool mt32pi_usb_enabled;
 void mt32pi_usb_set_enabled(bool enabled);
 void mt32pi_usb_select_synth(bool previous);
 void mt32pi_usb_save_synth();
+bool UseMidiLinkBauds(int mode);
 const uint32_t* GetUARTbauds(int mode);
 uint32_t GetUARTbaud(int mode);
 const char* GetUARTbaud_label(int mode);

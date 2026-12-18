@@ -968,6 +968,7 @@ int GetUARTMode()
 	if (!stat("/tmp/uartmode4", &filestat)) return 4;
 	if (!stat("/tmp/uartmode5", &filestat)) return 5;
 	if (!stat("/tmp/uartmode6", &filestat)) return 6;
+	if (!stat("/tmp/uartmode7", &filestat)) return 7;
 	return 0;
 }
 
@@ -998,29 +999,34 @@ static int uart_speed_idx = 0;
 static int midi_speed_idx = 0;
 static int mlink_speed_idx = 0;
 
+bool UseMidiLinkBauds(int mode)
+{
+	return mode >= 4 && mode <= 6;
+}
+
 const uint32_t* GetUARTbauds(int mode)
 {
-	return (mode == 3) ? midi_speeds : (mode > 3) ? mlink_speeds : uart_speeds;
+	return (mode == 3) ? midi_speeds : UseMidiLinkBauds(mode) ? mlink_speeds : uart_speeds;
 }
 
 uint32_t GetUARTbaud(int mode)
 {
-	return (mode == 3) ? midi_speeds[midi_speed_idx] : (mode > 3) ? mlink_speeds[mlink_speed_idx] : uart_speeds[uart_speed_idx];
+	return GetUARTbauds(mode)[GetUARTbaud_idx(mode)];
 }
 
 const char* GetUARTbaud_label(int mode)
 {
-	return (mode == 3) ? midi_speed_labels[midi_speed_idx] : (mode > 3) ? mlink_speed_labels[mlink_speed_idx] : uart_speed_labels[uart_speed_idx];
+	return GetUARTbaud_label(mode, GetUARTbaud_idx(mode));
 }
 
 const char* GetUARTbaud_label(int mode, int idx)
 {
-	return (mode == 3) ? midi_speed_labels[idx] : (mode > 3) ? mlink_speed_labels[idx] : uart_speed_labels[idx];
+	return (mode == 3) ? midi_speed_labels[idx] : UseMidiLinkBauds(mode) ? mlink_speed_labels[idx] : uart_speed_labels[idx];
 }
 
 int GetUARTbaud_idx(int mode)
 {
-	return (mode == 3) ? midi_speed_idx : (mode > 3) ? mlink_speed_idx : uart_speed_idx;
+	return (mode == 3) ? midi_speed_idx : UseMidiLinkBauds(mode) ? mlink_speed_idx : uart_speed_idx;
 }
 
 char * GetMidiLinkSoundfont()
@@ -1060,7 +1066,7 @@ uint32_t ValidateUARTbaud(int mode, uint32_t baud)
 	}
 
 	if (mode == 3) midi_speed_idx = idx;
-	else if (mode > 3) mlink_speed_idx = idx;
+	else if (UseMidiLinkBauds(mode)) mlink_speed_idx = idx;
 	else uart_speed_idx = idx;
 
 	return bauds[idx];

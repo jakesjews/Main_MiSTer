@@ -319,7 +319,7 @@ const char *joy_ana_map[] = { "DPAD test: Press RIGHT", "DPAD test: Press DOWN",
 const char *config_stereo_msg[] = { "0%", "25%", "50%", "100%" };
 const char *config_dsnd_msg[] = { "Off", "Quiet", "Normal", "Loud" };
 const char *config_cdspeed_msg[] = { "Original", "2x", "4x", "Max Speed" };
-const char *config_uart_msg[] = { "      None", "       PPP", "   Console", "      MIDI", "     Modem", "UDP", "SNI"};
+const char *config_uart_msg[] = { "      None", "       PPP", "   Console", "      MIDI", "     Modem", "UDP", "SNI", "  NGage BT"};
 const char *config_midilink_mode[] = {"Local", "Local", "  USB", "  UDP", "-----", "-----", "  USB" };
 const char *config_afilter_msg[] = { "Internal","Custom" };
 const char *config_smask_msg[] = { "None", "1x", "2x", "1x Rotated", "2x Rotated" };
@@ -4287,13 +4287,14 @@ void HandleUI(void)
 			bool udp_enabled = mode == 5;
 			// SNI is only selectable if playing SNES and snid is present
 			bool sni_enabled = (mode == 6) || (is_snes() && FileExists("/media/fat/snid"));
+			bool ngage_enabled = (mode == 7) || (is_ngage() && FileExists("/media/fat/ngage-bt"));
 
-			uint32_t skipped = !udp_enabled + !sni_enabled;;
+			uint32_t skipped = !udp_enabled + !sni_enabled + !ngage_enabled;
 
             for (uint32_t i = 0; i < 15; i++)
             {
 				// Skip drawing unselectable entries
-				while ((!udp_enabled && m == 5) || (!sni_enabled && m == 6))
+				while ((!udp_enabled && m == 5) || (!sni_enabled && m == 6) || (!ngage_enabled && m == 7))
 				{
 					m++;
 				}
@@ -4401,21 +4402,21 @@ void HandleUI(void)
 			}
 			else if (select)
 			{
-				const uint32_t *bauds = GetUARTbauds(GetUARTMode());
+				int mode = GetUARTMode();
+				const uint32_t *bauds = GetUARTbauds(mode);
 				for (uint32_t i = 0; i < 13; i++)
 				{
 					if (!bauds[i]) break;
 					if (menusub == i)
 					{
-						ValidateUARTbaud(GetUARTMode(), bauds[i]);
-						if (GetUARTMode() >= 3)
+						uint32_t baud = ValidateUARTbaud(mode, bauds[i]);
+						if (mode == 3 || UseMidiLinkBauds(mode))
 						{
-							sprintf(s, "/sbin/mlinkutil BAUD %d", GetUARTbaud(GetUARTMode()));
+							sprintf(s, "/sbin/mlinkutil BAUD %d", baud);
 							system(s);
 						}
-						else
+						else if (mode < 3)
 						{
-							int mode = GetUARTMode();
 							SetUARTMode(0);
 							SetUARTMode(mode);
 						}

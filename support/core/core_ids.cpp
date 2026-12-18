@@ -30,3 +30,10 @@ char is_electron()
 	if (!is_electron_type && user_io_get_core_name(1)[0]) is_electron_type = strcasecmp(user_io_get_core_name(1), "AcornElectron") ? 2 : 1;
 	return (is_electron_type == 1);
 }
+
+char is_ngage()
+{
+	static int is_ngage_type = 0;
+	if (!is_ngage_type && user_io_get_core_name(1)[0]) is_ngage_type = strcasecmp(user_io_get_core_name(1), "NGage") ? 2 : 1;
+	return (is_ngage_type == 1);
+}
