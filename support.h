@@ -110,5 +110,7 @@
 // VideoBrain support
 #include "support/videobrain/videobrain.h"
 
+#include "support/ngage/ngage.h"
+
 // cores without consolidated support code
 #include "support/core/core_ids.h"

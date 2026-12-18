@@ -256,6 +256,8 @@ enum MENU
 	// Atari 8bit cartridge type selection
 	MENU_ATARI8BIT_CART1,
 	MENU_ATARI8BIT_CART2,
+
+	MENU_NGAGE_BT,
 };
 
 static uint32_t menustate = MENU_NONE1;
@@ -2585,6 +2587,10 @@ void HandleUI(void)
 		}
 		break;
 
+	case MENU_NGAGE_BT:
+		if (ngage_menu(c, GetASCIIKey(c), menu)) menustate = MENU_NONE1;
+		break;
+
 	case MENU_GENERIC_MAIN3:
 		saved_menustate = MENU_GENERIC_MAIN1;
 
@@ -2899,9 +2905,20 @@ void HandleUI(void)
 									if (is_videobrain() && !ex && (bit == VIDEOBRAIN_BIT_NEW_TAPE || bit == VIDEOBRAIN_BIT_NEW_PRINTER)) videobrain_new_image(bit);
 									if (is_pcfx() && !ex && bit == PCFX_BIT_EJECT_CARD) pcfx_eject_card();
 
+									bool ngage = is_ngage() && !ex && p[0] == 'R';
+									if (ngage && (bit == NGAGE_HOST || bit == NGAGE_JOIN))
+									{
+										menumask = 0;
+										helptext_idx = 0;
+										menustate = MENU_NGAGE_BT;
+										ngage_open(bit == NGAGE_HOST);
+										break;
+									}
+
 									user_io_status_set(opt, 1, ex);
 									if (is_n64() && !ex && !strcmp(opt, "[41]")) n64_save_dd_disk();
 									user_io_status_set(opt, 0, ex);
+									if (ngage && bit == NGAGE_DISCONNECT) ngage_stop();
 
 									menustate = MENU_GENERIC_MAIN1;
 									if (p[0] == 'R' || p[0] == 'r') menustate = MENU_NONE1;

@@ -973,6 +973,7 @@ int GetUARTMode()
 
 void SetUARTMode(int mode)
 {
+	if (is_ngage()) ngage_stop();
 	mode &= 0xF;
 	uint32_t baud = GetUARTbaud(mode);
 

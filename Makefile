@@ -36,6 +36,8 @@ C_SRC =   $(wildcard *.c) \
 					$(wildcard ./lib/zstd/lib/common/*.c) \
 					$(wildcard ./lib/zstd/lib/decompress/*.c) \
           $(wildcard ./lib/libchdr/*.c) \
+          $(wildcard ./lib/bluez/emulator/*.c) \
+          $(wildcard ./lib/bluez/src/shared/*.c) \
           lib/libco/arm.c
 
 CPP_SRC = $(wildcard *.cpp) \
@@ -52,6 +54,10 @@ DEP	= $(C_SRC:%.c=$(BUILDDIR)/%.c.d) $(CPP_SRC:%.cpp=$(BUILDDIR)/%.cpp.d)
 DFLAGS	= $(INCLUDE) -D_7ZIP_ST -DPACKAGE_VERSION=\"1.3.3\" -DHAVE_LROUND -DHAVE_STDINT_H -DHAVE_STDLIB_H -DHAVE_SYS_PARAM_H -DENABLE_64_BIT_WORDS=0 -D_FILE_OFFSET_BITS=64 -D_LARGEFILE64_SOURCE -DVDATE=\"`date +"%y%m%d"`\"
 CFLAGS	= $(DFLAGS) -Wall -Wextra -Wno-strict-aliasing -Wno-stringop-overflow -Wno-stringop-truncation -Wno-format-truncation -Wno-psabi -Wno-restrict -c
 LFLAGS	= -lc -lstdc++ -lm -lrt $(IMLIB2_LIB) -Llib/bluetooth -lbluetooth -lpthread
+
+$(BUILDDIR)/./lib/bluez/%: DFLAGS += -Ilib/bluez -Ilib/bluez/lib \
+        -DHAVE_LINUX_IF_ALG_H -DHAVE_LINUX_TYPES_H -DHAVE_GETRANDOM -DHAVE_SYS_RANDOM_H
+$(BUILDDIR)/./lib/bluez/%.c.o: CFLAGS = $(DFLAGS) -Wall -Os -flto
 
 OUTPUT_FILTER = sed -e 's/\(.[a-zA-Z]\+\):\([0-9]\+\):\([0-9]\+\):/\1(\2,\ \3):/g'
 
